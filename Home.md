@@ -617,6 +617,8 @@ and take a look at the output file:
 
     % less Trinotate.xls.gene_ontology
 
+.
+
     TRINITY_DN101_c0_g1_i1  GO:0003674,GO:0003824,GO:0005488,GO:0005506,GO:0005575,GO:0005759,GO:0005829,GO:0006810,GO:0006950,GO:0006979,GO:0008150,GO:0008941,GO:0009636,GO:0009987,GO:0015669,GO:0015671,GO:0016491,GO:0016661,GO:0016662,GO:0016705,GO:0016708,GO:0016966,GO:0019825,GO:0020037,GO:0031974,GO:0033554,GO:0034599,GO:0042221,GO:0043167,GO:0043169,GO:0043233,GO:0044422,GO:0044424,GO:0044429,GO:0044444,GO:0044446,GO:0044464,GO:0044699,GO:0044765,GO:0046872,GO:0046906,GO:0046914,GO:0050896,GO:0051179,GO:0051213,GO:0051234,GO:0051716,GO:0070013,GO:0070887,GO:0097159,GO:1901363,GO:1902578
     TRINITY_DN102_c0_g1_i1  GO:0002181,GO:0003674,GO:0003735,GO:0005198,GO:0005575,GO:0005840,GO:0006412,GO:0008150,GO:0008152,GO:0009058,GO:0009059,GO:0009987,GO:0015934,GO:0019538,GO:0022625,GO:0030529,GO:0032991,GO:0034645,GO:0043170,GO:0043226,GO:0043228,GO:0043229,GO:0043232,GO:0044237,GO:0044238,GO:0044249,GO:0044260,GO:0044267,GO:0044391,GO:0044422,GO:0044424,GO:0044444,GO:0044445,GO:0044446,GO:0044464,GO:0071704,GO:1901576
     TRINITY_DN103_c0_g1_i1  GO:0003674,GO:0003824,GO:0004130,GO:0004601,GO:0005488,GO:0005575,GO:0005759,GO:0005829,GO:0006950,GO:0006979,GO:0008150,GO:0016209,GO:0016491,GO:0016684,GO:0020037,GO:0031974,GO:0043167,GO:0043169,GO:0043233,GO:0044422,GO:0044424,GO:0044429,GO:0044444,GO:0044446,GO:0044464,GO:0046872,GO:0046906,GO:0050896,GO:0070013,GO:0097159,GO:1901363
@@ -659,7 +661,6 @@ Examine the contents of these files using 'less'.
 
 >Note, the small number of reads we are using for the assembly and DE analysis is going to hinder our sensitivity for detection of DE transcripts and this will funnel into a lack of sensitivity in picking up functional category enrichments.  We do identify functional category enrichments here, but the most informative findings would require assembling the original millions of RNA-Seq reads to find them.
 
-
 You can run the same GOseq functional enrichment analysis on those transcripts that were found significantly upregulated under the rich media growth conditions.
 
     %  $TRINITY_HOME/Analysis/DifferentialExpression/run_GOseq.pl \
@@ -668,23 +669,59 @@ You can run the same GOseq functional enrichment analysis on those transcripts t
           --lengths Trinity.seqLengths
 
 
+See which files were just generated as a result:
+
+    % ls -ltr
+
+and view each to see if there's anything interesting.  Remember the caveat mentioned above about not being well powered in having used our small example set of reads.
+
+
 ## Interactively Explore Expression and Annotations in TrinotateWeb
 
+Earlier, we generated large sets of tab-delimited files containg lots of data - annotations for transcripts, matrices of expression values, lists of differentially expressed transcripts, etc.  We also generated a number of plots in PDF format.  These are all useful, but they're not interactive and it's often difficult and cumbersome to extract information of interest during a study.  We're developing TrinotateWeb as a web-based interactive system to solve some of these challenges.  TrinotateWeb provides heatmaps and various plots of expression data, and includes search functions to quickly access information of interest.  Below, we will populate some of the additional information that we need into our Trinotate database, and then run TrinotateWeb and start exploring our data in a web browser.
 
 ### Populate the expression data into the Trinotate database
 
+Let's change our working directory back to the Trinotate/ workspace:
+
     % cd ../Trinotate
 
-    %  $TRINOTATE_HOME/util/transcript_expression/import_expression_and_DE_results.pl --sqlite Trinotate.sqlite --transcript_mode --samples_file ../samples.txt --count_matrix ../Trinity_trans.counts.matrix --fpkm_matrix ../Trinity_trans.TMM.EXPR.matrix
+Now, load in the transcript expression data stored in the matrices we built earlier:
 
-    %  $TRINOTATE_HOME/util/transcript_expression/import_expression_and_DE_results.pl --sqlite Trinotate.sqlite --transcript_mode --samples_file ../samples.txt --DE_dir ../edgeR
+    %  $TRINOTATE_HOME/util/transcript_expression/import_expression_and_DE_results.pl \
+            --sqlite Trinotate.sqlite \
+            --transcript_mode \
+            --samples_file ../samples.txt \
+            --count_matrix ../Trinity_trans.counts.matrix \
+            --fpkm_matrix ../Trinity_trans.TMM.EXPR.matrix
 
-    %  $TRINOTATE_HOME/util/transcript_expression/import_transcript_clusters.pl --sqlite Trinotate.sqlite --group_name DE_all_vs_all --analysis_name diffExpr.P1e-3_C2.matrix.RData.clusters_fixed_P_60 ../edgeR/diffExpr.P1e-3_C2.matrix.RData.clusters_fixed_P_60/*matrix
+Import the DE results from our edgeR/ directory:
 
+    %  $TRINOTATE_HOME/util/transcript_expression/import_expression_and_DE_results.pl \
+           --sqlite Trinotate.sqlite \
+           --transcript_mode \
+           --samples_file ../samples.txt \
+           --DE_dir ../edgeR
+
+and Import the clusters of transcripts we extracted earlier based on having similar expression profiles across samples:
+
+    %  $TRINOTATE_HOME/util/transcript_expression/import_transcript_clusters.pl \
+           --sqlite Trinotate.sqlite \
+           --group_name DE_all_vs_all \
+           --analysis_name diffExpr.P1e-3_C2.matrix.RData.clusters_fixed_P_60 \
+            ../edgeR/diffExpr.P1e-3_C2.matrix.RData.clusters_fixed_P_60/*matrix
+
+At this point, the Trinotate database should be fully populated and ready to be used by TrinotateWeb.
 
 ### Launch and Surf TrinotateWeb
 
+TrinotateWeb is web-based software and runs locally on the same hardware we've been running all our computes (as opposed to your typical websites that you visit regularly, such as facebook).  Launch the mini webserver that drives the TrinotateWeb software like so:
+
     % $TRINOTATE_HOME/run_TrinotateWebserver.pl 3000
+
+
+Now, visit the following URL in Google Chrome: <http://localhost:3000/cgi-bin/index.cgi />
+
 
 <img src="https://raw.githubusercontent.com/wiki/trinityrnaseq/KrumlovTrinityWorkshopJan2016/images/TrinotateWeb_entrypoint.png" width=450 />
 
