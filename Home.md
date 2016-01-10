@@ -4,7 +4,7 @@ The following details the steps involved in:
 
 *	Generating a Trinity de novo RNA-Seq assembly
 *   Evaluating the quality of the assembly
-#   Quantifying transcript expression levels
+*   Quantifying transcript expression levels
 *   Identifying differentially expressed (DE) transcripts
 *   Functionally annotating transcripts using Trinotate and predicting coding regions using TransDecoder
 *   Examining functional enrichments for DE transcripts using GOseq
@@ -26,6 +26,7 @@ There are paired-end FASTQ formatted Illlumina read files for each of the two co
 
        %   ls -1 data | grep fastq
 
+.
 
     GSNO_SRR1582646_1.fastq.gz
     GSNO_SRR1582646_2.fastq.gz
@@ -93,7 +94,7 @@ Count the number of assembled transcripts
 
   % grep '>' trinity_out_dir/Trinity.fasta | wc -l
 
-How many were assembled?
+>How many were assembled?
 
 
 ## Examine assembly stats
@@ -271,32 +272,36 @@ You should find a matrix file called 'Trinity_trans.counts.matrix', which contai
 
     % head -n20 Trinity_trans.counts.matrix
 
-	GSNO_SRR1582648	GSNO_SRR1582646	GSNO_SRR1582647	wt_SRR1582649	wt_SRR1582651	wt_SRR1582650
-TRINITY_DN541_c0_g1_i1	0.00	0.00	0.00	1.00	1.00	1.00
-TRINITY_DN593_c0_g1_i1	0.00	0.00	0.00	0.00	0.00	0.00
-TRINITY_DN496_c0_g1_i1	1.00	0.00	0.00	2.00	1.00	6.00
-TRINITY_DN658_c0_g1_i1	0.00	0.00	0.00	1.00	1.00	1.00
-TRINITY_DN416_c0_g1_i1	2.00	0.00	3.00	1.00	6.00	2.00
-TRINITY_DN301_c0_g1_i1	0.00	2.00	3.00	1.00	0.00	0.00
-TRINITY_DN413_c0_g1_i1	2.00	2.00	2.00	0.00	0.00	0.00
-TRINITY_DN218_c0_g1_i1	0.00	1.00	1.00	7.00	4.00	1.00
-TRINITY_DN387_c0_g1_i1	0.00	0.00	2.00	4.00	2.00	4.00
-TRINITY_DN220_c0_g1_i1	14.00	32.00	26.00	1.00	3.00	2.00
-TRINITY_DN506_c0_g1_i1	0.00	0.00	0.00	1.00	0.00	3.00
-TRINITY_DN94_c0_g1_i1	0.00	0.00	0.00	1.00	3.00	4.00
-TRINITY_DN671_c0_g1_i1	0.00	1.00	1.00	1.00	0.00	1.00
-TRINITY_DN69_c0_g1_i1	0.00	1.00	0.00	2.00	0.00	2.00
-TRINITY_DN427_c0_g1_i1	1.00	1.00	0.00	3.00	2.00	2.00
-TRINITY_DN311_c0_g1_i1	0.00	2.00	3.00	3.00	1.00	4.00
-TRINITY_DN75_c0_g1_i1	0.00	0.00	1.00	0.00	0.00	0.00
-TRINITY_DN670_c0_g1_i1	0.00	0.00	0.00	1.00	1.00	2.00
-TRINITY_DN174_c0_g1_i1	0.00	2.00	0.00	5.00	5.00	4.00
+.
+
+	    GSNO_SRR1582648	GSNO_SRR1582646	GSNO_SRR1582647	wt_SRR1582649	wt_SRR1582651	wt_SRR1582650
+    TRINITY_DN541_c0_g1_i1	0.00	0.00	0.00	1.00	1.00	1.00
+    TRINITY_DN593_c0_g1_i1	0.00	0.00	0.00	0.00	0.00	0.00
+    TRINITY_DN496_c0_g1_i1	1.00	0.00	0.00	2.00	1.00	6.00
+    TRINITY_DN658_c0_g1_i1	0.00	0.00	0.00	1.00	1.00	1.00
+    TRINITY_DN416_c0_g1_i1	2.00	0.00	3.00	1.00	6.00	2.00
+    TRINITY_DN301_c0_g1_i1	0.00	2.00	3.00	1.00	0.00	0.00
+    TRINITY_DN413_c0_g1_i1	2.00	2.00	2.00	0.00	0.00	0.00
+    TRINITY_DN218_c0_g1_i1	0.00	1.00	1.00	7.00	4.00	1.00
+    TRINITY_DN387_c0_g1_i1	0.00	0.00	2.00	4.00	2.00	4.00
+    TRINITY_DN220_c0_g1_i1	14.00	32.00	26.00	1.00	3.00	2.00
+    TRINITY_DN506_c0_g1_i1	0.00	0.00	0.00	1.00	0.00	3.00
+    TRINITY_DN94_c0_g1_i1	0.00	0.00	0.00	1.00	3.00	4.00
+    TRINITY_DN671_c0_g1_i1	0.00	1.00	1.00	1.00	0.00	1.00
+    TRINITY_DN69_c0_g1_i1	0.00	1.00	0.00	2.00	0.00	2.00
+    TRINITY_DN427_c0_g1_i1	1.00	1.00	0.00	3.00	2.00	2.00
+    TRINITY_DN311_c0_g1_i1	0.00	2.00	3.00	3.00	1.00	4.00
+    TRINITY_DN75_c0_g1_i1	0.00	0.00	1.00	0.00	0.00	0.00
+    TRINITY_DN670_c0_g1_i1	0.00	0.00	0.00	1.00	1.00	2.00
+    TRINITY_DN174_c0_g1_i1	0.00	2.00	0.00	5.00	5.00	4.00
 
 
 
 And now take a look at the first few lines of the normalized expression matrix:
 
     % head -n20 Trinity_trans.TMM.EXPR.matrix
+
+.
 
        	GSNO_SRR1582648	GSNO_SRR1582646	GSNO_SRR1582647	wt_SRR1582649	wt_SRR1582651	wt_SRR1582650
     TRINITY_DN541_c0_g1_i1	0.000	0.000	0.000	1654.976	2535.416	1673.349
@@ -327,6 +332,8 @@ And now take a look at the first few lines of the normalized expression matrix:
 View the contents of the above output file:
 
     % cat ExN50.stats
+
+.
 
     #E	min_expr	E-N50	num_transcripts
     E1	28800.870	247	1
