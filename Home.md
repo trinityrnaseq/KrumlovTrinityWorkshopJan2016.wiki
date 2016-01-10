@@ -720,7 +720,7 @@ TrinotateWeb is web-based software and runs locally on the same hardware we've b
     % $TRINOTATE_HOME/run_TrinotateWebserver.pl 3000
 
 
-Now, visit the following URL in Google Chrome: <http://localhost:3000/cgi-bin/index.cgi />
+Now, visit the following URL in Google Chrome: <http://localhost:3000/cgi-bin/index.cgi>
 
 
 <img src="https://raw.githubusercontent.com/wiki/trinityrnaseq/KrumlovTrinityWorkshopJan2016/images/TrinotateWeb_entrypoint.png" width=450 />
