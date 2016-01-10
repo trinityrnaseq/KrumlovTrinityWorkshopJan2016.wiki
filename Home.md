@@ -722,8 +722,19 @@ TrinotateWeb is web-based software and runs locally on the same hardware we've b
 
 Now, visit the following URL in Google Chrome: <http://localhost:3000/cgi-bin/index.cgi>
 
+You should see a web form like so:
 
 <img src="https://raw.githubusercontent.com/wiki/trinityrnaseq/KrumlovTrinityWorkshopJan2016/images/TrinotateWeb_entrypoint.png" width=450 />
 
+In the text box, put the path to your Trinotate.sqlite database, as shown above.  Click 'Submit'.
+
+You should now have TrinotateWeb running and serving the content in your Trinotate database:
+
 <img src="https://raw.githubusercontent.com/wiki/trinityrnaseq/KrumlovTrinityWorkshopJan2016/images/TrinotateWeb_homepage.png" width=450 />
+
+Take some time to click the various tabs and explore what's available.
+
+eg. Under 'Annotation Keyword Search', search for 'transporter'
+
+eg. Under 'Differential Expression', examine your earlier-defined transcript clusters.  Also, launch MA or Volcano plots to explore the DE data.
 
