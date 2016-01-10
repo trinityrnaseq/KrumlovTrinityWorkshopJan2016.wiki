@@ -390,6 +390,8 @@ Plot the ExN50 statistics:
 
 (description of DE analysis, need samples file)
 
+Create a samples.txt file containing the contents below (tab-delimited), indicating the name of the condition followed by the name of the biological replicate.   Verify the contents of the file using 'cat':
+
     % cat samples.txt
 
     GSNO	GSNO_SRR1582648
