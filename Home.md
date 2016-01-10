@@ -1,4 +1,4 @@
-# De novo RNA-Seq Assembly and Analysis Using Trinity and EdgeR
+# De novo RNA-Seq Assembly, Annotation, and Analysis Using Trinity and Trinotate
 
 The following details the steps involved in:
 
