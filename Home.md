@@ -1010,13 +1010,13 @@ Now, load in the transcript expression data stored in the matrices we built earl
             --count_matrix ../Trinity_trans.counts.matrix \
             --fpkm_matrix ../Trinity_trans.TMM.EXPR.matrix
 
-Import the DE results from our trans_edgeR/ directory:
+Import the DE results from our edgeR_trans/ directory:
 
     %  $TRINOTATE_HOME/util/transcript_expression/import_expression_and_DE_results.pl \
            --sqlite ../Trinotate.sqlite \
            --transcript_mode \
            --samples_file ../samples.txt \
-           --DE_dir ../trans_edgeR
+           --DE_dir ../edgeR_trans
 
 and Import the clusters of transcripts we extracted earlier based on having similar expression profiles across samples:
 
@@ -1042,7 +1042,7 @@ And now we'll do the same for our gene-level expression and DE results:
            --sqlite ../Trinotate.sqlite \
            --component_mode \
            --samples_file ../samples.txt \
-           --DE_dir ../genes_edgeR
+           --DE_dir ../edgeR_gene
 
 >Note, in the above gene-loading commands, the term 'component' is used. 'Component' is just another word for 'gene' in the realm of Trinty.
 
