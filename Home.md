@@ -699,34 +699,108 @@ Run the DE analysis at the gene level like so:
           --method edgeR \
           --output edgeR_gene
 
+You'll now notice that the edgeR_gene/ directory exists and is populated with similar files.
 
+     %   ls -ltr edgeR_gene/
 
-
-
+Let's move on and make use of those outputs later.  With your own data, however, you would normally run the same set of operations as you did above for the transcript-level DE analyses.
 
 
 ## Functional Annotation of Assembled Transcripts Using Trinotate
 
-    % cd ../
+Now we have a bunch of transcript sequences and have identified some subset of them that appear to be biologically interesting in that they're differentially expressed between our two conditions - but we don't really know what they are or what biological functions they might represent.  We can explore their potential functions by functionally annotating them using our Trinotate software and analysis protocol.  To learn more about Trinotate, you can visit the [Trinotate website](http://trinotate.github.io/).
+
+Before we continue, let's make sure that we're back in our primary working directory called 'KrumlovTrinityWorkshopJan2016':
+
+    % pwd
+
+.
+    (show current dirctory)
+
+If you're not in the above directory, then relocate yourself to it.
+
+Now, create a Trinotate/ directory and relocate to it. We'll use this as our Trinotate computation workspace.
 
     % mkdir Trinotate
 
     % cd Trinotate
 
-    % ln -s ../trinity_out_dir/Trinity.fasta
-
 ## Bioinformatics analyses to gather evidence for potential biological functions
+
+Below, we're going to run a number of different tools to capture information about our transcript sequences.
+
 
 ### Identification of likely protein-coding regions in transcripts
 
-    % $TRANSDECODER_HOME/TransDecoder.LongOrfs -t Trinity.fasta
+[TransDecoder](http://transdecoder.github.io/) is a tool we built to identify likely coding regions within transcript sequences.  It identifies long open reading frames (ORFs) within transcripts and scores them according to their sequence composition.  Those ORFs that encode sequences with compositional properties (codon frequencies) consistent with coding transcripts are reported.
 
-    % $TRANSDECODER_HOME/TransDecoder.Predict -t Trinity.fasta 
+Running TransDecoder is a two-step process.  First run the TransDecoder step that identifies all long ORFs.
+
+    % $TRANSDECODER_HOME/TransDecoder.LongOrfs -t ../trinity_out_dir/Trinity.fasta
+
+Now, run the step that predicts which ORFs are likely to be coding.
+
+    % $TRANSDECODER_HOME/TransDecoder.Predict -t ../trinity_out_dir/Trinity.fasta 
+
+You'll now find a number of output files containing 'transdecoder' in their name:
+
+    %  ls -1 |grep transdecoder
+
+.
+
+    Trinity.fasta.transdecoder.bed
+    Trinity.fasta.transdecoder.cds
+    Trinity.fasta.transdecoder.gff3
+    Trinity.fasta.transdecoder.mRNA
+    Trinity.fasta.transdecoder.pep    
+    Trinity.fasta.transdecoder_dir/
+
+
+The file we care about the most here is the 'Trinity.fasta.transdecoder.pep' file, which contains the protein sequences corresponding to the predicted coding regions within the transcripts.
+
+Go ahead and take a look at this file:
+
+    %   less Trinity.fasta.transdecoder.pep
+
+.
+
+    >TRINITY_DN102_c0_g1_i1|m.9 TRINITY_DN102_c0_g1_i1|g.9  ORF TRINITY_DN102_c0_g1_i1|g.9 \
+        TRINITY_DN102_c0_g1_i1|m.9 type:complete len:185 (+) TRINITY_DN102_c0_g1_i1:23-577(+)
+    MARYGATSTNPAKSASARGSYLRVSFKNTRETAQAINGWELTKAQKYLDQVLEHQRAIPF
+    RRYNSSIGRTAQGKEFGVTKARWPAKSVKFIQGLLQNAAANAEAKGLDATKLYVSHIQVN
+    HAPKQRRRTYRAHGRINKYESSPSHIELVVTEKEEAVAKAAEKKLVRLSSRQRGRIASQK
+    RITA*
+    >TRINITY_DN106_c0_g1_i1|m.3 TRINITY_DN106_c0_g1_i1|g.3  ORF TRINITY_DN106_c0_g1_i1|g.3 \
+        TRINITY_DN106_c0_g1_i1|m.3 type:5prime_partial len:149 (-) TRINITY_DN106_c0_g1_i1:38-484(-)
+    TNDTNESNTRTMSGNGAQGTKFRISLGLPTGAIMNCADNSGARNLYIMAVKGSGSRLNRL
+    PAASLGDMVMATVKKGKPELRKKVMPAIVVRQSKAWRRKDGVYLYFEDNAGVIANPKGEM
+    KGSAITGPVGKECADLWPRVASNSGVVV*
+    >TRINITY_DN109_c0_g1_i1|m.14 TRINITY_DN109_c0_g1_i1|g.14  ORF TRINITY_DN109_c0_g1_i1|g.14 \
+        TRINITY_DN109_c0_g1_i1|m.14 type:internal len:102 (+) TRINITY_DN109_c0_g1_i1:2-304(+)
+    AKVTDLRDAMFAGEHINFTEDRAVYHVALRNRANKPMKVDGVDVAPEVDAVLQHMKEFSE
+    QVRSGEWKGYTGKKITDVVNIGIGGSDLGPVMVTEALKHYA
+    >TRINITY_DN113_c0_g1_i1|m.16 TRINITY_DN113_c0_g1_i1|g.16  ORF TRINITY_DN113_c0_g1_i1|g.16 \
+        TRINITY_DN113_c0_g1_i1|m.16 type:3prime_partial len:123 (-) TRINITY_DN113_c0_g1_i1:2-367(-)
+    MSDSVTIRTRKVITNPLLARKQFVVDVLHPNRANVSKDELREKLAEAYKAEKDAVSVFGF
+    RTQFGGGKSTGFGLVYNSVADAKKFEPTYRLVRYGLAEKVEKASRQQRKQKKNRDKKIFG
+    TG
+
+There are a few items to take notice of in the above peptide file. The header lines includes the protein identifier composed of the original transcripts along with '|m.(number)'.  The 'type' attribute indicates whether the protein is 'complete', containing a start and a stop codon; '5prime_partial', meaning it's missing a start codon and presumably part of the N-terminus; '3prime_partial', meaning it's missing the stop codon and presumably part of the C-terminus; or 'internal', meaning it's both 5prime-partial and 3prime-partial. You'll also see an indicator (+) or (-) to indicate which strand the coding region is found on, along with the coordinates of the ORF in that transcript sequence.
+
+This .pep file will be used for various sequence homology and other bioinformatics analyses below.
 
 
 ### Sequence homology searches
 
-    % blastx -db ../data/mini_sprot.pep -query Trinity.fasta -num_threads 2 -max_target_seqs 1 -outfmt 6 -evalue 1e-5 > swissprot.blastx.outfmt6
+Earlier, we ran blastx against our mini SWISSPROT datbase to identify likely full-length transcripts.  Let's run blastx again to capture likely homolog information, and we'll lower our E-value threshold to 1e-5 to be less stringent than earlier.
+
+    % blastx -db ../data/mini_sprot.pep \
+             -query Trinity.fasta -num_threads 2 \
+             -max_target_seqs 1 -outfmt 6 -evalue 1e-5 \
+              > swissprot.blastx.outfmt6
+
+
+Now, let's look for sequence homologies by just searching our predicted protein sequences rather than using the entire transcript as a target:
 
 
     % blastp -query Trinity.fasta.transdecoder.pep \
@@ -734,6 +808,7 @@ Run the DE analysis at the gene level like so:
              -max_target_seqs 1 -outfmt 6 -evalue 1e-5 \
               > swissprot.blastp.outfmt6
 
+Using our predicted protein sequences, let's also run a HMMER search against the Pfam database, and identify conserved domains that might be indicative or suggestive of function:
 
     % hmmscan --cpu 2 --domtblout TrinotatePFAM.out \
               ../../trinnotate_databases/Pfam-A.hmm \
@@ -742,24 +817,63 @@ Run the DE analysis at the gene level like so:
 
 ### Computational prediction of sequence features
 
-Signal peptide prediction:
+The signalP and tmhmm software tools are very useful for predicting signal peptides (secretion signals) and transmembrane domains, respectively.
+
+To predict signal peptides, run signalP like so:
 
     % signalp -f short -n signalp.out Trinity.fasta.transdecoder.pep
 
-Transmembrane domain predictions
+Take a look at the output file:
+
+    %  less signalp.out
+
+.
+
+    ##gff-version 2
+    ##sequence-name source  feature start   end     score   N/A ?
+    ## -----------------------------------------------------------
+    TRINITY_DN19_c0_g1_i1|m.141     SignalP-4.0     SIGNAL  1       18      0.553   .       .       YES
+    TRINITY_DN33_c0_g1_i1|m.174     SignalP-4.0     SIGNAL  1       19      0.631   .       .       YES
+    ....
+
+>How many of your proteins are predicted to encode signal peptides?
+
+
+To predict transmembrane domain predictions, run tmhmm like so:
 
     % tmhmm --short < Trinity.fasta.transdecoder.pep > tmhmm.out
 
+Take a look at the output:
+
+    % less tmhmm.out
+
+.
+
+    TRINITY_DN56_c0_g1_i1|m.126     len=303 ExpAA=126.72    First60=16.21   PredHel=6       Topology=o44-66i100-119o129-148i155-177o187-209i222-241o
+    TRINITY_DN56_c0_g2_i1|m.127     len=262 ExpAA=126.02    First60=23.86   PredHel=6       Topology=o5-24i59-78o88-107i114-136o146-168i181-200o
+
+
+Those entries that have results contain output like so 'Topology=o5-24i59-78o88-107i114-136o146-168i181-200o' are the predicted transmembrane proteins. The number of helices in the transmembrane domain is listed under PredHel=(number) and the topology indicates the region within the protein sequence that spans the membrane from (i) inside to (o) outside the cell.
 
 ## Preparing and Generating a Trinotate Annotation Report
 
+Generating a Trinotate annotation report involves first loading all of our bioinformatics computational results into a Trinotate SQLite database. The Trinotate software provides a boilerplate SQLite database called 'Trinotate.sqlite' that comes pre-populated with a lot of generic data about SWISSPROT records and Pfam domains (and is a pretty large file consuming several GB).  Below, we'll populate this database with all of our bioinformatics computes and our expression data.  You'll find your 'Trinotate.sqlite' database in your base working directory for this workshop (ie. '/..../KrumlovTrinityWorkshopJan2016/Trinotate.sqlite').
+
+
 ### Preparing Trinotate (loading the database)
 
-    %  ln -s ../Trinotate.sqlite
+As a sanity check, be sure you're currently located in your 'Trinotate/' working directory.
 
-    %  $TRINOTATE_HOME/Trinotate Trinotate.sqlite init \
+    % pwd
+.
+
+    KrumlovTrinityWorkshopJan2016/Trinotate
+
+Load your Trinotate.sqlite database with your Trinity transcripts and predicted protein sequences:
+    
+    %  $TRINOTATE_HOME/Trinotate ../Trinotate.sqlite init \
          --gene_trans_map ../trinity_out_dir/Trinity.fasta.gene_trans_map \
-         --transcript_fasta Trinity.fasta \
+         --transcript_fasta ../trinity_out_dir/Trinity.fasta \
          --transdecoder_pep Trinity.fasta.transdecoder.pep
 
 Load in the various outputs generated earlier:
@@ -890,27 +1004,48 @@ Let's change our working directory back to the Trinotate/ workspace:
 Now, load in the transcript expression data stored in the matrices we built earlier:
 
     %  $TRINOTATE_HOME/util/transcript_expression/import_expression_and_DE_results.pl \
-            --sqlite Trinotate.sqlite \
+            --sqlite ../Trinotate.sqlite \
             --transcript_mode \
             --samples_file ../samples.txt \
             --count_matrix ../Trinity_trans.counts.matrix \
             --fpkm_matrix ../Trinity_trans.TMM.EXPR.matrix
 
-Import the DE results from our edgeR/ directory:
+Import the DE results from our trans_edgeR/ directory:
 
     %  $TRINOTATE_HOME/util/transcript_expression/import_expression_and_DE_results.pl \
-           --sqlite Trinotate.sqlite \
+           --sqlite ../Trinotate.sqlite \
            --transcript_mode \
            --samples_file ../samples.txt \
-           --DE_dir ../edgeR
+           --DE_dir ../trans_edgeR
 
 and Import the clusters of transcripts we extracted earlier based on having similar expression profiles across samples:
 
     %  $TRINOTATE_HOME/util/transcript_expression/import_transcript_clusters.pl \
-           --sqlite Trinotate.sqlite \
+           --sqlite ../Trinotate.sqlite \
            --group_name DE_all_vs_all \
            --analysis_name diffExpr.P1e-3_C2.matrix.RData.clusters_fixed_P_60 \
             ../edgeR/diffExpr.P1e-3_C2.matrix.RData.clusters_fixed_P_60/*matrix
+
+
+
+And now we'll do the same for our gene-level expression and DE results:
+
+    %  $TRINOTATE_HOME/util/transcript_expression/import_expression_and_DE_results.pl \
+            --sqlite ../Trinotate.sqlite \
+            --component_mode \
+            --samples_file ../samples.txt \
+            --count_matrix ../Trinity_genes.counts.matrix \
+            --fpkm_matrix ../Trinity_genes.TMM.EXPR.matrix
+
+
+    %  $TRINOTATE_HOME/util/transcript_expression/import_expression_and_DE_results.pl \
+           --sqlite ../Trinotate.sqlite \
+           --component_mode \
+           --samples_file ../samples.txt \
+           --DE_dir ../genes_edgeR
+
+>Note, in the above gene-loading commands, the term 'component' is used. 'Component' is just another word for 'gene' in the realm of Trinty.
+
 
 At this point, the Trinotate database should be fully populated and ready to be used by TrinotateWeb.
 
