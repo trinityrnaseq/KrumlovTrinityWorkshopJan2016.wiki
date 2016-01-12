@@ -403,8 +403,12 @@ You should find a matrix file called 'Trinity_trans.counts.matrix', which contai
     TRINITY_DN174_c0_g1_i1	0.00	2.00	0.00	5.00	5.00	4.00
 
 
+You'll see that the above matrix has integer values representing the number of RNA-Seq paired-end fragments that are estimated to have been derived from that corresponding transcript in each of the samples.  Don't be surprised if you see some values that are not exact integers but rather fractional read counts. This happens if there are multiply-mapped reads (such as to common sequence regions of different isoforms), in which case the multiply-mapped reads are fractionally assigned to the corresponding transcripts according to their maximum likelihood.
 
-And now take a look at the first few lines of the normalized expression matrix:
+The counts matrix will be used by edgeR (or other tools in Bioconductor) for statistical analysis and identifying significantly differentially expressed transcripts.
+
+
+Now take a look at the first few lines of the normalized expression matrix:
 
     % head -n20 Trinity_trans.TMM.EXPR.matrix
 
@@ -432,10 +436,19 @@ And now take a look at the first few lines of the normalized expression matrix:
     TRINITY_DN174_c0_g1_i1	0.000	2698.139	0.000	6387.351	9282.501	5228.969
 
 
+These are the normalized expression values, which have been further cross-sample normalized using TMM normalization to adjust for any differences in sample composition.  TMM normalization assumes that most transcripts are not differentially expressed, and linearly scales the expression values of samples to better enforce this property.  TMM normalization is described in [A scaling normalization method for differential expression analysis of RNA-Seq data, Robinson and Oshlack, Genome Biology 2010](http://www.genomebiology.com/2010/11/3/R25).
+
+We use the TMM-normalized expression matrix when plotting expression values in heatmaps and other expression analyses.
+
+
 ### Another look at assembly quality statistics: ExN50
+
+Although we outline above several of the reasons for why the contig N50 statistic is not a useful metric of assembly quality, below we describe the use of an alternative statistic - the ExN50 value, which we assert is more useful in assessing the quality of the transcriptome assembly. The ExN50 indicates the N50 contig statistic (as earlier) but restricted to the top most highly expressed transcripts.  Compute it like so:
 
     % $TRINITY_HOME/util/misc/contig_ExN50_statistic.pl Trinity_trans.TMM.EXPR.matrix \
             trinity_out_dir/Trinity.fasta > ExN50.stats
+
+
 
 View the contents of the above output file:
 
@@ -474,7 +487,12 @@ View the contents of the above output file:
     E99	607.700	297	650
     E100	0.021	285	689
 
-Plot the ExN50 statistics:
+
+
+The above table indicates the contig N50 value based on the entire transcriptome assembly (E100), which is a small value (285).  By restricting the N50 computation to the set of transcripts representing the top most 65% of expression data, we obtain an N50 value of 420.
+
+
+Try plotting the ExN50 statistics:
 
     % $TRINITY_HOME/util/misc/plot_ExN50_statistic.Rscript ExN50.stats
     
@@ -484,13 +502,24 @@ Plot the ExN50 statistics:
 <img src="https://raw.githubusercontent.com/wiki/trinityrnaseq/KrumlovTrinityWorkshopJan2016/images/ExN50_stats.png" width=450 />
 
 
+As you can see, the N50 value will tend to peak at a value higher than that computed using the entire data set.  With a high quality transcriptome assembly, the N50 value should peak at ~90% of the expression data, which we refer to as the E90N50 value. Reporting the E90N50 contig length and the E90 transcript count are more meaningful than reporting statistics based on the entire set of assembled transcripts.  (Remember the caveat in assembling this tiny data set.  A plot based on a larger set of reads looks like so ...)
+
+(placeholders for additional plots just for show)
+
 ### Using IGV to examine read support for assembled transcripts
+
+Every assembled transcript is only as valid as the reads that support it.  If you ever want to examine the read support for one of your favorite transcripts, you could do this using the IGV browser.  Earlier, when running RSEM to estimate transcript abundance, we generated bam files containing the reads aligned to the assembled transcripts.  Launch IGV on these data like so:
 
     % igv.sh -g trinity_out_dir/Trinity.fasta \
         GSNO_SRR1582648.RSEM/GSNO_SRR1582648.bowtie.csorted.bam,GSNO_SRR1582646.RSEM/GSNO_SRR1582646.bowtie.csorted.bam,GSNO_SRR1582647.RSEM/GSNO_SRR1582647.bowtie.csorted.bam,wt_SRR1582651.RSEM/wt_SRR1582651.bowtie.csorted.bam,wt_SRR1582649.RSEM/wt_SRR1582649.bowtie.csorted.bam,wt_SRR1582650.RSEM/wt_SRR1582650.bowtie.csorted.bam
 
+>Note, you could also launch IGV via clicking the icon on the desktop and then manually loading in the various input files via the menu, but that does take some time.  Launching it from the command line is rather straightforward and fast.
 
 <img src="https://raw.githubusercontent.com/wiki/trinityrnaseq/KrumlovTrinityWorkshopJan2016/images/igv_trans_view.png" width=450 />
+
+
+Take some time to familiarize yourself with IGV. Look at a few transcripts and consider the read support. View the reads as pairs to examine the paired-read linkages.
+
 
 
 ## Differential Expression Using EdgeR
