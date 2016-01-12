@@ -694,7 +694,7 @@ Run the DE analysis at the gene level like so:
 
 
     %  $TRINITY_HOME/Analysis/DifferentialExpression/run_DE_analysis.pl \
-          --matrix Trinity_trans.counts.matrix \
+          --matrix Trinity_genes.counts.matrix \
           --samples_file samples.txt \
           --method edgeR \
           --output edgeR_gene
