@@ -546,6 +546,8 @@ Assembly using 18M PE reads:
 <img src="https://raw.githubusercontent.com/wiki/trinityrnaseq/KrumlovTrinityWorkshopJan2016/images/18M_PE_ExN50.png" width=200 />
 
 
+You can see that as you sequence deeper, you'll end up with an assembly that has an ExN50 peak that approaches the use of ~90% of the expression data.
+
 
 
 ### Using IGV to examine read support for assembled transcripts
