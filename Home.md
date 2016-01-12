@@ -461,6 +461,18 @@ Build a 'gene' expression count matrix and TMM-normalized expression matrix like
       wt_SRR1582651.RSEM/wt_SRR1582651.genes.results \
       wt_SRR1582650.RSEM/wt_SRR1582650.genes.results
 
+Now, you should find the following matrices in your working directory:
+
+    % ls -1 | grep gene | grep matrix
+
+.
+
+    Trinity_genes.TMM.EXPR.matrix
+    Trinity_genes.counts.matrix
+
+We'll use these later as a target of our DE analysis, in addition to our transcript matrices.
+
+
 ### Another look at assembly quality statistics: ExN50
 
 Although we outline above several of the reasons for why the contig N50 statistic is not a useful metric of assembly quality, below we describe the use of an alternative statistic - the ExN50 value, which we assert is more useful in assessing the quality of the transcriptome assembly. The ExN50 indicates the N50 contig statistic (as earlier) but restricted to the top most highly expressed transcripts.  Compute it like so:
@@ -568,12 +580,12 @@ To detect differentially expressed transcripts, run the Bioconductor package edg
           --matrix Trinity_trans.counts.matrix \
           --samples_file samples.txt \
           --method edgeR \
-          --output edgeR
+          --output edgeR_trans
 
 
-Examine the contents of the edgeR/ directory.
+Examine the contents of the edgeR_trans/ directory.
 
-    % ls -ltr edgeR/
+    % ls -ltr edgeR_trans/
 
 .
 
@@ -584,7 +596,7 @@ Examine the contents of the edgeR/ directory.
 
 The files '*.DE_results' contain the output from running EdgeR to identify differentially expressed transcripts in each of the pairwise sample comparisons.  Examine the format of one of the files, such as the results from comparing Sp_log to Sp_plat:
 
-    % head edgeR/Trinity_trans.counts.matrix.GSNO_vs_WT.edgeR.DE_results
+    % head edgeR_trans/Trinity_trans.counts.matrix.GSNO_vs_WT.edgeR.DE_results
 
 .
     
@@ -619,9 +631,9 @@ Trinity facilitates analysis of these data, including scripts for extracting tra
 
 ## Extracting differentially expressed transcripts and generating heatmaps
 
-Now let's perform the following operations from within the edgeR/ directory.  Enter the edgeR/ dir like so:
+Now let's perform the following operations from within the edgeR_trans/ directory.  Enter the edgeR_trans/ dir like so:
 
-     % cd edgeR/
+     % cd edgeR_trans/
 
 
 Extract those differentially expressed (DE) transcripts that are at least 4-fold differentially expressed at a significance of <= 0.001 in any of the pairwise sample comparisons:
@@ -670,6 +682,28 @@ This creates a directory containing the individual transcript clusters, includin
      % xpdf diffExpr.P1e-3_C2.matrix.RData.clusters_fixed_P_60/my_cluster_plots.pdf
 
 <img src="https://raw.githubusercontent.com/wiki/trinityrnaseq/KrumlovTrinityWorkshopJan2016/images/DE_clusters.png" width=450 />
+
+
+
+
+### Rinse & repeat: DE analysis at the gene level
+
+You can do all the same analyses as you did above at the gene level.  For now, let's just rerun the DE detection step, since we'll need the results later on for use with TrinotateWeb.  Also, it doesn't help us to study the 'gene' level data with this tiny data set (yet another disclaimer) given that all our transcripts = genes, since we didn't find any alternative splicing variants.  With typical data sets, you will have alterantively spliced isoforms identified, and performing DE analysis at the gene level should provide more power for detection than at the isoform level. For more info about this, I encourage you to read [this paper](http://www.genomebiology.com/2014/15/7/410). 
+
+Run the DE analysis at the gene level like so:
+
+
+    %  $TRINITY_HOME/Analysis/DifferentialExpression/run_DE_analysis.pl \
+          --matrix Trinity_trans.counts.matrix \
+          --samples_file samples.txt \
+          --method edgeR \
+          --output edgeR_gene
+
+
+
+
+
+
 
 ## Functional Annotation of Assembled Transcripts Using Trinotate
 
