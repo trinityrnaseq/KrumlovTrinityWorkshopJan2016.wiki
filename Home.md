@@ -362,7 +362,7 @@ Process fastq pair 6 (last one!!):
     % head wt_SRR1582650.RSEM/wt_SRR1582650.isoforms.results
 
 
-### Generate a counts matrix and perform cross-sample normalization:
+### Generate a transcript counts matrix and perform cross-sample normalization:
 
 Now, given the expression estimates for each of the transcripts in each of the samples, we're going to pull together all values into matrices containing transcript IDs in the rows, and sample names in the columns.  We'll make two matrices, one containing the estimated counts, and another containing the TPM expression values that are cross-sample normalized using the TMM method.  This is all done for you by the following script in Trinity, indicating the method we used for expresssion estimation and providing the list of individual sample abundance estimate files:
 
@@ -374,6 +374,8 @@ Now, given the expression estimates for each of the transcripts in each of the s
           wt_SRR1582649.RSEM/wt_SRR1582649.isoforms.results \
           wt_SRR1582651.RSEM/wt_SRR1582651.isoforms.results \
           wt_SRR1582650.RSEM/wt_SRR1582650.isoforms.results
+
+
 
 You should find a matrix file called 'Trinity_trans.counts.matrix', which contains the counts of RNA-Seq fragments mapped to each transcript. Examine the first few lines of the counts matrix:
 
@@ -440,6 +442,24 @@ These are the normalized expression values, which have been further cross-sample
 
 We use the TMM-normalized expression matrix when plotting expression values in heatmaps and other expression analyses.
 
+
+
+### Rinse and repeat: Generate the 'gene' count and expression matrices
+
+It's useful to perform certain downstream analyses, such as differential expression, based on 'gene' level features in addition to the transcript (isoform) level features.
+
+The above RSEM quantitation generated 'gene' expression estimates in addition to the 'isoform' estimates.  The 'gene' estimates are in output files named '*.genes.results' instead of the '*.isoforms.results', and the output formats are similar.
+
+Build a 'gene' expression count matrix and TMM-normalized expression matrix like so:
+
+    % $TRINITY_HOME/util/abundance_estimates_to_matrix.pl --est_method RSEM \
+      --out_prefix Trinity_genes \
+      GSNO_SRR1582648.RSEM/GSNO_SRR1582648.genes.results \
+      GSNO_SRR1582646.RSEM/GSNO_SRR1582646.genes.results \
+      GSNO_SRR1582647.RSEM/GSNO_SRR1582647.genes.results \
+      wt_SRR1582649.RSEM/wt_SRR1582649.genes.results \
+      wt_SRR1582651.RSEM/wt_SRR1582651.genes.results \
+      wt_SRR1582650.RSEM/wt_SRR1582650.genes.results
 
 ### Another look at assembly quality statistics: ExN50
 
@@ -518,13 +538,15 @@ Every assembled transcript is only as valid as the reads that support it.  If yo
 <img src="https://raw.githubusercontent.com/wiki/trinityrnaseq/KrumlovTrinityWorkshopJan2016/images/igv_trans_view.png" width=450 />
 
 
-Take some time to familiarize yourself with IGV. Look at a few transcripts and consider the read support. View the reads as pairs to examine the paired-read linkages.
+Take some time to familiarize yourself with IGV. Look at a few transcripts and consider the read support. View the reads as pairs to examine the paired-read linkages. 
 
 
 
 ## Differential Expression Using EdgeR
 
-(description of DE analysis, need samples file)
+A plethora of tools are currently available for identifying differentially expressed transcripts based on RNA-Seq data, and of these, edgeR is one of the most popular and most accurate.  The edgeR software is part of the R Bioconductor package, and we provide support for using it in the Trinity package. 
+
+Having biological replicates for each of your samples is crucial for accurate detection of differentially expressed transcripts.  In our data set, we have three biological replicates for each of our conditions, and in general, having three or more replicates for each experimental condition is highly recommended.
 
 Create a samples.txt file containing the contents below (tab-delimited), indicating the name of the condition followed by the name of the biological replicate.   Verify the contents of the file using 'cat':
 
@@ -538,6 +560,7 @@ Create a samples.txt file containing the contents below (tab-delimited), indicat
     WT	wt_SRR1582650    
 
 
+The condition name (left column) can be named more or less arbitrarily but should reflect your experimental condition. Importantly, the replicate names (right column) need to match up exactly with the column headers of your RNA-Seq counts matrix.
 
 To detect differentially expressed transcripts, run the Bioconductor package edgeR using our counts matrix:
 
@@ -585,6 +608,8 @@ The EdgeR analysis above generated both MA and Volcano plots based on these data
 
 <img src="https://raw.githubusercontent.com/wiki/trinityrnaseq/KrumlovTrinityWorkshopJan2016/images/volcano_plots.png" width=450 />
 
+The red data points correspond to all those features that were identified as being significant with an FDR <= 0.05.
+
 
 >Exit the chart viewer to continue.
 
@@ -617,7 +642,7 @@ Included among these files are:
 
     116 diffExpr.P1e-3_C2.matrix
 
-Note, the number of lines in this file includes the top line with column names, so there are actually 116 DE transcripts at this 4-fold and 1e-3 FDR threshold cutoff.
+Note, the number of lines in this file includes the top line with column names, so there are actually 115 DE transcripts at this 4-fold and 1e-3 FDR threshold cutoff.
 
 Also included among these files is a heatmap 'diffExpr.P1e-3_C2.matrix.log2.centered.genes_vs_samples_heatmap.pdf' as shown below, with transcripts clustered along the vertical axis and samples clustered along the horizontal axis.
 
@@ -626,7 +651,11 @@ Also included among these files is a heatmap 'diffExpr.P1e-3_C2.matrix.log2.cent
 
 <img src="https://raw.githubusercontent.com/wiki/trinityrnaseq/KrumlovTrinityWorkshopJan2016/images/DE_genes_heatmap.png" width=450 />
 
+The expression values are plotted in log2 space and mean-centered (mean expression value for each feature is subtracted from each of its expression values in that row), and shows upregulated expression as yellow and downregulated expression as purple. 
+
+
 >Exit the PDF viewer to continue.
+
 
 ## Extract transcript clusters by expression profile by cutting the dendrogram
 
