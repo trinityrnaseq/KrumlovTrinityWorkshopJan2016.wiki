@@ -39,28 +39,24 @@ There are paired-end FASTQ formatted Illlumina read files for each of the two co
 
 .
 
-    GSNO_SRR1582646_1.fastq.gz
-    GSNO_SRR1582646_2.fastq.gz
-    GSNO_SRR1582647_1.fastq.gz
-    GSNO_SRR1582647_2.fastq.gz
-    GSNO_SRR1582648_1.fastq.gz
-    GSNO_SRR1582648_2.fastq.gz
-    wt_SRR1582649_1.fastq.gz
-    wt_SRR1582649_2.fastq.gz
-    wt_SRR1582650_1.fastq.gz
-    wt_SRR1582650_2.fastq.gz
-    wt_SRR1582651_1.fastq.gz
-    wt_SRR1582651_2.fastq.gz
+    GSNO_SRR1582646_1.fastq
+    GSNO_SRR1582646_2.fastq
+    GSNO_SRR1582647_1.fastq
+    GSNO_SRR1582647_2.fastq
+    GSNO_SRR1582648_1.fastq
+    GSNO_SRR1582648_2.fastq
+    wt_SRR1582649_1.fastq
+    wt_SRR1582649_2.fastq
+    wt_SRR1582650_1.fastq
+    wt_SRR1582650_2.fastq
+    wt_SRR1582651_1.fastq
+    wt_SRR1582651_2.fastq
 
 
 Each biological replicate (eg. wt_SRR1582651) contains a pair of fastq files (eg. wt_SRR1582651_1.fastq.gz for the 'left' and wt_SRR1582651_2.fastq.gz for the 'right' read of the paired end sequences).  Normally, each file would contain millions of reads, but in order to reduce running times as part of the workshop, each file provided here is restricted to only 10k RNA-Seq reads.
 
-Before we begin, let's uncompress the .gz files in the data directory:
 
-    %  gunzip data/*gz
-
-
-Also, it's generally good to evaluate the quality of your input data using a tool such as [FASTQC](http://www.bioinformatics.babraham.ac.uk/projects/fastqc/).  Since exploration of FASTQC reports has already been done in a previous section of this workshop, we'll skip doing it again here - and trust that the quality of these reads meet expectations.
+It's generally good to evaluate the quality of your input data using a tool such as [FASTQC](http://www.bioinformatics.babraham.ac.uk/projects/fastqc/).  Since exploration of FASTQC reports has already been done in a previous section of this workshop, we'll skip doing it again here - and trust that the quality of these reads meet expectations.
 
 Finally, another set of files that you will find in the data include 'mini_sprot.pep*', corresponding to a highly abridged version of the SWISSPROT database, containing only the subset of protein sequences that are needed for use in this workshop. It's provided and used here only to speed up certain operations, such as BLAST searches, which will be performed at several steps in the tutorial below. Of course, in exploring your own RNA-Seq data, you would leverage the full version of SWISSPROT and not this tiny subset used here.
 
@@ -192,7 +188,13 @@ We now move into the section containing more meaningful metrics for evaluating y
 A high quality transcriptome assembly is expected to have strong representation of the reads input to the assembler.  By aligning the RNA-Seq reads back to the transcriptome assembly, we can quantify read representation.  In Trinity, we have a script that will align each of the fastq files of the paired read set to the assembly separately, and then link up the pairs. This way, we can count the number of reads that are found as properly paired alignments in addition to those that align to separate contigs (improperly paired), in addition to those cases where only one of the paired reads (the left or the right read of the pair) aligns to a contig.  Run the following, which wraps the Bowtie software to do the read alignments:
 
 
-    %  $TRINITY_HOME/util/bowtie_PE_separate_then_join.pl --target trinity_out_dir/Trinity.fasta --seqType fq --left data/wt_SRR1582651_1.fastq --right data/wt_SRR1582651_2.fastq --aligner bowtie -- -p 2 --all --best --strata -m 300
+    %  $TRINITY_HOME/util/bowtie_PE_separate_then_join.pl \
+          --target trinity_out_dir/Trinity.fasta \
+          --seqType fq \
+          --left data/wt_SRR1582651_1.fastq \
+          --right data/wt_SRR1582651_2.fastq \
+          --aligner bowtie -- -p 2 --all --best --strata -m 300
+
 
 The output files will exist in a bowtie_out/ subdirectory.  You can look at the list of files generated like so:
 
@@ -220,12 +222,15 @@ Generally, in a high quality assembly, you would expect to see at least ~70% and
 Another very useful metric in evaluating your assembly is to assess the number of fully reconstructed coding transcripts.  This can be done by performing a BLASTX search of your assembled transcript sequences to a high quality database of protein sequences, such as provided by [SWISSPROT](http://www.uniprot.org/).  Searching a large protein database using BLASTX can take a while - longer than we want during this workshop, so instead, we'll search the mini-version of SWISSPROT that comes installed in our data/ directory:
 
 
-    % blastx -query trinity_out_dir/Trinity.fasta -db data/mini_sprot.pep -out blastx.outfmt6 -evalue 1e-20 -num_threads 2 -max_target_seqs 1 -outfmt 6
+    % blastx -query trinity_out_dir/Trinity.fasta \
+             -db data/mini_sprot.pep -out blastx.outfmt6 \
+             -evalue 1e-20 -num_threads 2 -max_target_seqs 1 -outfmt 6
 
 
 The above blastx command will have generated an output file 'blastx.outfmt6', storing only the single best matching protein given the E-value threshold of 1e-20.  By running another script in the Trinity suite, we can compute the length representation of best matching SWISSPROT matches like so:
 
-    % $TRINITY_HOME/util/analyze_blastPlus_topHit_coverage.pl blastx.outfmt6 trinity_out_dir/Trinity.fasta data/mini_sprot.pep
+    % $TRINITY_HOME/util/analyze_blastPlus_topHit_coverage.pl \
+           blastx.outfmt6 trinity_out_dir/Trinity.fasta data/mini_sprot.pep
 
 .
 
@@ -288,6 +293,11 @@ and you should see the top of a tab-delimited file:
 
 The key columns in the above RSEM output are the transcript identifier, the 'expected_count' corresponding to the number of RNA-Seq fragments predicted to be derived from that transcript, and the 'TPM' or 'FPKM' columns, which provide normalized expression values for the expression of that transcript in the sample.  TPM is generally the favored metric, as all TPM values should sum to 1 million, and TPM nicely reflects the relative molar concentration of that transcript in the sample.
 
+
+(placehoder for looking at the genes output)
+
+
+
 ### Run RSEM on each of the remaining five pairs of samples.
 
 Running this on all the samples can be montonous, and with many more samples, advanced users would generally write a short script to fully automate this process.  We won't be scripting here, but instead just directly execute abundance estimation just as we did above but on the other five pairs of fastq files.  We'll examine the outputs of each in turn, as a sanity check and also just for fun.
@@ -304,7 +314,6 @@ Process fastq pair 2:
              --trinity_mode --prep_reference --coordsort_bam  \
              --output_dir GSNO_SRR1582646.RSEM
 
-      % head GSNO_SRR1582646.RSEM/GSNO_SRR1582646.isoforms.results
 
 Process fastq pair 3:
 
@@ -317,7 +326,6 @@ Process fastq pair 3:
         --prep_reference --coordsort_bam  \
         --output_dir GSNO_SRR1582647.RSEM
 
-     % head GSNO_SRR1582647.RSEM/GSNO_SRR1582647.isoforms.results
 
 Now we're done with processing the GSNO-treated biological replicates, and we'll proceed to now run abundance estimations for the WT samples.
 
@@ -333,8 +341,6 @@ Process fastq pair 4:
          --output_dir wt_SRR1582649.RSEM
 
 
-     % head wt_SRR1582649.RSEM/wt_SRR1582649.isoforms.results
-
 Process fastq pair 5:
 
     % $TRINITY_HOME/util/align_and_estimate_abundance.pl --seqType fq \
@@ -346,7 +352,6 @@ Process fastq pair 5:
          --prep_reference --coordsort_bam  \
          --output_dir wt_SRR1582651.RSEM
 
-    % head wt_SRR1582651.RSEM/wt_SRR1582651.isoforms.results
 
 Process fastq pair 6 (last one!!):
 
@@ -358,8 +363,6 @@ Process fastq pair 6 (last one!!):
          --est_method RSEM  --aln_method bowtie --trinity_mode \
          --prep_reference --coordsort_bam  \
          --output_dir wt_SRR1582650.RSEM
-
-    % head wt_SRR1582650.RSEM/wt_SRR1582650.isoforms.results
 
 
 ### Generate a transcript counts matrix and perform cross-sample normalization:
@@ -574,7 +577,14 @@ Having biological replicates for each of your samples is crucial for accurate de
 
 Create a samples.txt file containing the contents below (tab-delimited), indicating the name of the condition followed by the name of the biological replicate.   Verify the contents of the file using 'cat':
 
+
+    Use your favorite unix text editor (eg. emacs, vim, pico, or nano) to create the
+    file 'samples.txt' containing the tab-delimited contents below.  Then verify the contents
+    like so: 
+
     % cat samples.txt
+
+.
 
     GSNO	GSNO_SRR1582648
     GSNO	GSNO_SRR1582647 
@@ -582,6 +592,22 @@ Create a samples.txt file containing the contents below (tab-delimited), indicat
     WT	wt_SRR1582651
     WT	wt_SRR1582649
     WT	wt_SRR1582650    
+
+
+Here's a trick to verify that you really have tab characters as delimiters:
+
+    % cat -te samples.txt
+
+.
+
+    GSNO^IGSNO_SRR1582647$
+    GSNO^IGSNO_SRR1582646$
+    GSNO^IGSNO_SRR1582648$
+    WT^Iwt_SRR1582649$
+    WT^Iwt_SRR1582650$
+    WT^Iwt_SRR1582651$
+
+There, you should find '^I' at the position of a tab character, and you'll find '$' at the position of a return character.  This is invaluable for verifying contents of text files when the formatting has to be very precise.
 
 
 The condition name (left column) can be named more or less arbitrarily but should reflect your experimental condition. Importantly, the replicate names (right column) need to match up exactly with the column headers of your RNA-Seq counts matrix.
@@ -628,7 +654,7 @@ These data include the log fold change (logFC), log counts per million (logCPM),
 
 The EdgeR analysis above generated both MA and Volcano plots based on these data. Examine any of these like so:
 
-    %  xpdf edgeR/Trinity_trans.counts.matrix.GSNO_vs_WT.edgeR.DE_results.MA_n_Volcano.pdf
+    %  xpdf edgeR_trans/Trinity_trans.counts.matrix.GSNO_vs_WT.edgeR.DE_results.MA_n_Volcano.pdf
 
 <img src="https://raw.githubusercontent.com/wiki/trinityrnaseq/KrumlovTrinityWorkshopJan2016/images/volcano_plots.png" width=450 />
 
@@ -879,7 +905,7 @@ As a sanity check, be sure you're currently located in your 'Trinotate/' working
     % pwd
 .
 
-    KrumlovTrinityWorkshopJan2016/Trinotate
+    /SPECIFY_FULL_PATH/KrumlovTrinityWorkshopJan2016/Trinotate
 
 Load your Trinotate.sqlite database with your Trinity transcripts and predicted protein sequences:
     
@@ -955,7 +981,7 @@ and take a look at the output file:
 Now that we have our list of transcript-to-GO assignment mappings, let's go back to the edgeR directory and explore functional enrichments of our DE transcripts:
 
 
-    % cd ../edgeR
+    % cd ../edgeR_trans
 
 We'll use the GOseq software to test for GO enrichment.  One of the key merits of GOseq is that it takes into account biases in transcript feature lengths according to functional categories (some functional categories have many long or short proteins, which biases their representation as detected in DE data).  Generate a file containing the lengths of each of our assembled transcripts like so:
 
