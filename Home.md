@@ -12,10 +12,19 @@ The following details the steps involved in:
 
 All required software and data are provided pre-installed on the Amazon EC2 AMI. Be sure to have a running instance on at least an m3.large instance type, so we'll have adequate computational resources allocated in addition to reasonable response times over the network.
 
+The workshop materials here expect that you have a minimal familiarity with UNIX.
 
-After launching and connecting to your running instance of the AMI, change your working directory to the base directory of these workshop materials:
+After launching and connecting to your running instance of the AMI, change your working directory to the base directory of these workshop materials.  We'll get there by moving down three directories:
 
-        %   cd workshop_data/transcriptomics/KrumlovTrinityWorkshopJan2016/
+        %  cd workshop_data
+
+        %  cd transcriptomics
+
+        %  cd KrumlovTrinityWorkshopJan2016
+
+>Yes, you could have just 'cd workshop_data/transcriptomics/KrumlovTrinityWorkshopJan2016', but here we're taking the slower scenic route. Feel free to look around and run 'ls' to see what other files or directories are there along the way and get a feel for where you are in the file system - which is particularly useful if you're new to unix.
+
+This 'KrumlovTrinityWorkshopJan2016' will be the base working directory for all the exercises below. We'll create other subdirectories here and move back and forth to our various workspaces that we generate along the way.
 
 
 ## Before We Begin
@@ -27,6 +36,20 @@ Below, we refer to '%' as the terminal command prompt, and we use environmental 
 Also, some commands can be fairly long to type in, an so they'll be more easily displayed in this document, we separate parts of the command with '\' characters and put the rest of the command on the following line.  Similarly in unix you can type '\[return]' and you can continue to type in the rest of the command on the new line in the terminal.
 
 For viewing text files, we'll use the unix utilities 'head' (look at the top few lines), 'cat' (print the entire contents of the file), and 'less' (interactively page through the file), and for viewing PDF formatted files, we'll use the 'xpdf' viewer utility.
+
+
+### Last minute updates to the workshop materials:
+
+Because the workshop materials have been tweaked ever so slightly after we had built the final AMI, we'll need to update the materials in this workshop data space to capture the latest content.
+
+To update, run the following two commands:
+
+    % rm data/mini_sprot.pep
+
+    % git pull
+
+
+Assuming no fatal errors occurred, you should now be ready for running the exercises below.
 
 
 ### Data Content:
