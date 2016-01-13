@@ -1135,3 +1135,10 @@ eg. Under 'Annotation Keyword Search', search for 'transporter'
 
 eg. Under 'Differential Expression', examine your earlier-defined transcript clusters.  Also, launch MA or Volcano plots to explore the DE data.
 
+We will explore TrinotateWeb functionality together as a group.
+
+
+==Epilogue==
+
+If you've gotten this far, hurray!!! Congratulations!!!  You've now experienced the full tour of Trinity and TrinotateWeb.  Visit our web documentation at <http://trinityrnaseq.github.io>, and join our Google group to become of the ever-growing Trinity user community.
+
