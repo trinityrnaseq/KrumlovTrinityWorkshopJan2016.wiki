@@ -319,10 +319,14 @@ and you should see the top of a tab-delimited file:
     TRINITY_DN106_c0_g1_i1  TRINITY_DN106_c0_g1  375     245.67            3.00            761.01   3672.58   100.00
 
 
-The key columns in the above RSEM output are the transcript identifier, the 'expected_count' corresponding to the number of RNA-Seq fragments predicted to be derived from that transcript, and the 'TPM' or 'FPKM' columns, which provide normalized expression values for the expression of that transcript in the sample.  TPM is generally the favored metric, as all TPM values should sum to 1 million, and TPM nicely reflects the relative molar concentration of that transcript in the sample.
+The key columns in the above RSEM output are the transcript identifier, the 'expected_count' corresponding to the number of RNA-Seq fragments predicted to be derived from that transcript, and the 'TPM' or 'FPKM' columns, which provide normalized expression values for the expression of that transcript in the sample.  
+
+The FPKM expression measurement normalizes read counts according to the length of transcripts from which they are derived (as longer transcripts generate more reads at the same expression level), and normalized according to sequencing depth.  The FPKM acronym stand for 'fragments per kilobase of cDNA per million fragments mapped'. 
+
+TPM 'transcripts per million' is generally the favored metric, as all TPM values should sum to 1 million, and TPM nicely reflects the relative molar concentration of that transcript in the sample. FPKM values, on the other hand, do not always sum to the same value, and do not have the similar property of inherrently representing a proportion within a sample, making comparisons between samples less straightforward.  TPM values can be easily computed from FPKM values like so:  TPMi = FPKMi / (sum all FPKM values) * 1 million.
 
 
-A similar file exists for the 'gene' level expression data. For example:
+Note, a similar RSEM outputted gene expression file exists for the 'gene' level expression data. For example:
 
     %  head GSNO_SRR1582648.RSEM/GSNO_SRR1582648.genes.results | column -t
 
