@@ -918,6 +918,7 @@ Using our predicted protein sequences, let's also run a HMMER search against the
               ../../trinnotate_databases/Pfam-A.hmm \
               Trinity.fasta.transdecoder.pep
 
+>Note, hmmscan might take a few minutes to run.
 
 ### Computational prediction of sequence features
 
