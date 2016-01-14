@@ -138,7 +138,7 @@ There are several ways to quantitatively as well as qualitatively assess the ove
 
 You can count the number of assembled transcripts by using 'grep' to retrieve only the FASTA header lines and piping that output into 'wc' (word count utility) with the '-l' parameter to just count the number of lines.
 
-  % grep '>' trinity_out_dir/Trinity.fasta | wc -l
+    % grep '>' trinity_out_dir/Trinity.fasta | wc -l
 
 >How many were assembled?
 
@@ -225,7 +225,8 @@ The output files will exist in a bowtie_out/ subdirectory.  You can look at the 
 
 Among the outputs, you should find a name-sorted bam file (where aligned reads are sorted by their name, instead of by their coordinate) called 'bowtie_out/bowtie_out.nameSorted.bam'.  Using this file and another script in the Trinity software suite, we can count the number of reads that correspond to the different alignment categories:
 
-    %  $TRINITY_HOME/util/SAM_nameSorted_to_uniq_count_stats.pl bowtie_out/bowtie_out.nameSorted.bam
+    %  $TRINITY_HOME/util/SAM_nameSorted_to_uniq_count_stats.pl \
+           bowtie_out/bowtie_out.nameSorted.bam
 
 .
 
@@ -491,6 +492,12 @@ We use the TMM-normalized expression matrix when plotting expression values in h
 It's useful to perform certain downstream analyses, such as differential expression, based on 'gene' level features in addition to the transcript (isoform) level features.
 
 The above RSEM quantitation generated 'gene' expression estimates in addition to the 'isoform' estimates.  The 'gene' estimates are in output files named '*.genes.results' instead of the '*.isoforms.results', and the output formats are similar.
+
+Before running the gene DE analysis, let's move back to our primary working directory:
+
+    % cd ../
+
+You should now be in the '/home/genomics/workshop_data/transcriptomics/KrumlovTrinityWorkshopJan2016' directory. (You can verify this with the 'pwd' command).
 
 Build a 'gene' expression count matrix and TMM-normalized expression matrix like so:
 
@@ -803,12 +810,12 @@ Let's move on and make use of those outputs later.  With your own data, however,
 
 Now we have a bunch of transcript sequences and have identified some subset of them that appear to be biologically interesting in that they're differentially expressed between our two conditions - but we don't really know what they are or what biological functions they might represent.  We can explore their potential functions by functionally annotating them using our Trinotate software and analysis protocol.  To learn more about Trinotate, you can visit the [Trinotate website](http://trinotate.github.io/).
 
-Before we continue, let's make sure that we're back in our primary working directory called 'KrumlovTrinityWorkshopJan2016':
+Again, let's make sure that we're back in our primary working directory called 'KrumlovTrinityWorkshopJan2016':
 
     % pwd
 
 .
-    (show current dirctory)
+    /home/genomics/workshop_data/transcriptomics/KrumlovTrinityWorkshopJan2016
 
 If you're not in the above directory, then relocate yourself to it.
 
@@ -888,7 +895,7 @@ This .pep file will be used for various sequence homology and other bioinformati
 Earlier, we ran blastx against our mini SWISSPROT datbase to identify likely full-length transcripts.  Let's run blastx again to capture likely homolog information, and we'll lower our E-value threshold to 1e-5 to be less stringent than earlier.
 
     % blastx -db ../data/mini_sprot.pep \
-             -query Trinity.fasta -num_threads 2 \
+             -query ../trinity_out_dir/Trinity.fasta -num_threads 2 \
              -max_target_seqs 1 -outfmt 6 -evalue 1e-5 \
               > swissprot.blastx.outfmt6
 
