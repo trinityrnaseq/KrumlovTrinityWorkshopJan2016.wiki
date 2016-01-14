@@ -978,9 +978,11 @@ Load your Trinotate.sqlite database with your Trinity transcripts and predicted 
 
 Load in the various outputs generated earlier:
 
-    %  $TRINOTATE_HOME/Trinotate ../Trinotate.sqlite LOAD_swissprot_blastx swissprot.blastx.outfmt6
+    %  $TRINOTATE_HOME/Trinotate ../Trinotate.sqlite \
+           LOAD_swissprot_blastx swissprot.blastx.outfmt6
 
-    %  $TRINOTATE_HOME/Trinotate ../Trinotate.sqlite LOAD_swissprot_blastp swissprot.blastp.outfmt6
+    %  $TRINOTATE_HOME/Trinotate ../Trinotate.sqlite \
+           LOAD_swissprot_blastp swissprot.blastp.outfmt6
 
     %  $TRINOTATE_HOME/Trinotate ../Trinotate.sqlite LOAD_pfam TrinotatePFAM.out
 
@@ -1012,7 +1014,8 @@ The above file can be very large.  It's often useful to load it into a spreadshe
 
 Let's use the annotation attributes for the transcripts here as 'names' for the transcripts in the Trinotate database.  This will be useful later when using the TrinotateWeb framework.
 
-    %  $TRINOTATE_HOME/util/annotation_importer/import_transcript_names.pl Trinotate.sqlite Trinotate.xls
+    %  $TRINOTATE_HOME/util/annotation_importer/import_transcript_names.pl \
+          Trinotate.sqlite Trinotate.xls
 
 Nothing exciting to see in running the above command, but know that it's helpful for later on.
 
