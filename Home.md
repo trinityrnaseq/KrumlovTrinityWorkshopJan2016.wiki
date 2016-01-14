@@ -1050,7 +1050,8 @@ Now that we have our list of transcript-to-GO assignment mappings, let's go back
 
 We'll use the GOseq software to test for GO enrichment.  One of the key merits of GOseq is that it takes into account biases in transcript feature lengths according to functional categories (some functional categories have many long or short proteins, which biases their representation as detected in DE data).  Generate a file containing the lengths of each of our assembled transcripts like so:
 
-    % $TRINITY_HOME/util/misc/fasta_seq_length.pl ../trinity_out_dir/Trinity.fasta > Trinity.seqLengths
+    % $TRINITY_HOME/util/misc/fasta_seq_length.pl \
+         ../trinity_out_dir/Trinity.fasta > Trinity.seqLengths
 
 Take a glance at the file we just generated:
 
