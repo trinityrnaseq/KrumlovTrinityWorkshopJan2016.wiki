@@ -967,7 +967,7 @@ As a sanity check, be sure you're currently located in your 'Trinotate/' working
     % pwd
 .
 
-    /SPECIFY_FULL_PATH/KrumlovTrinityWorkshopJan2016/Trinotate
+    /home/genomics/workshop_data/transcriptomics/KrumlovTrinityWorkshopJan2016/Trinotate
 
 Load your Trinotate.sqlite database with your Trinity transcripts and predicted protein sequences:
     
@@ -978,19 +978,19 @@ Load your Trinotate.sqlite database with your Trinity transcripts and predicted 
 
 Load in the various outputs generated earlier:
 
-    %  $TRINOTATE_HOME/Trinotate Trinotate.sqlite LOAD_swissprot_blastx swissprot.blastx.outfmt6
+    %  $TRINOTATE_HOME/Trinotate ../Trinotate.sqlite LOAD_swissprot_blastx swissprot.blastx.outfmt6
 
-    %  $TRINOTATE_HOME/Trinotate Trinotate.sqlite LOAD_swissprot_blastp swissprot.blastp.outfmt6
+    %  $TRINOTATE_HOME/Trinotate ../Trinotate.sqlite LOAD_swissprot_blastp swissprot.blastp.outfmt6
 
-    %  $TRINOTATE_HOME/Trinotate Trinotate.sqlite LOAD_pfam TrinotatePFAM.out
+    %  $TRINOTATE_HOME/Trinotate ../Trinotate.sqlite LOAD_pfam TrinotatePFAM.out
 
-    %  $TRINOTATE_HOME/Trinotate Trinotate.sqlite LOAD_tmhmm tmhmm.out
+    %  $TRINOTATE_HOME/Trinotate ../Trinotate.sqlite LOAD_tmhmm tmhmm.out
 
-    %  $TRINOTATE_HOME/Trinotate Trinotate.sqlite LOAD_signalp signalp.out
+    %  $TRINOTATE_HOME/Trinotate ../Trinotate.sqlite LOAD_signalp signalp.out
 
 ### Generate the Trinotate Annotation Report
 
-    % $TRINOTATE_HOME/Trinotate Trinotate.sqlite report > Trinotate.xls
+    % $TRINOTATE_HOME/Trinotate ../Trinotate.sqlite report > Trinotate.xls
 
 View the report
 
