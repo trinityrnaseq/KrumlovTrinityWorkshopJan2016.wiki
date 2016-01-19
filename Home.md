@@ -10,7 +10,7 @@ The following details the steps involved in:
 *   Examining functional enrichments for DE transcripts using GOseq
 *   Interactively Exploring annotations and expression data via TrinotateWeb
 
-All required software and data are provided pre-installed on the Amazon EC2 AMI. Be sure to have a running instance on at least an m3.large instance type, so we'll have adequate computational resources allocated in addition to reasonable response times over the network.
+All required software and data are provided pre-installed on the Amazon EC2 AMI 'ami-2f6f3445'. Be sure to have a running instance on at least an m3.large instance type, so we'll have adequate computational resources allocated in addition to reasonable response times over the network.
 
 The workshop materials here expect that you have a minimal familiarity with UNIX.
 
