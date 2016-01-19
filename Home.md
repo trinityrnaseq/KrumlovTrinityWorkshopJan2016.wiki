@@ -648,11 +648,10 @@ Create a samples.txt file containing the contents below (tab-delimited), indicat
 
     GSNO	GSNO_SRR1582648
     GSNO	GSNO_SRR1582647 
-    GSNO	GSNO_SRR1582646   
+    GSNO	GSNO_SRR1582646
     WT	wt_SRR1582651
     WT	wt_SRR1582649
-    WT	wt_SRR1582650    
-
+    WT	wt_SRR1582650
 
 Here's a trick to verify that you really have tab characters as delimiters:
 
@@ -667,7 +666,7 @@ Here's a trick to verify that you really have tab characters as delimiters:
     WT^Iwt_SRR1582650$
     WT^Iwt_SRR1582651$
 
-There, you should find '^I' at the position of a tab character, and you'll find '$' at the position of a return character.  This is invaluable for verifying contents of text files when the formatting has to be very precise.
+There, you should find '^I' at the position of a tab character, and you'll find '$' at the position of a return character.  This is invaluable for verifying contents of text files when the formatting has to be very precise.  If your view doesn't look exactly as above, then you'll need to re-edit your file and be sure to replace any space characters you see with single tab characters, then re-examine it using the 'cat -te' approach.
 
 
 The condition name (left column) can be named more or less arbitrarily but should reflect your experimental condition. Importantly, the replicate names (right column) need to match up exactly with the column headers of your RNA-Seq counts matrix.
