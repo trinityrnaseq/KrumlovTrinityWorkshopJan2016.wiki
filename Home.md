@@ -497,10 +497,6 @@ It's useful to perform certain downstream analyses, such as differential express
 
 The above RSEM quantitation generated 'gene' expression estimates in addition to the 'isoform' estimates.  The 'gene' estimates are in output files named '*.genes.results' instead of the '*.isoforms.results', and the output formats are similar.
 
-Before running the gene DE analysis, let's move back to our primary working directory:
-
-    % cd ../
-
 You should now be in the '/home/genomics/workshop_data/transcriptomics/KrumlovTrinityWorkshopJan2016' directory. (You can verify this with the 'pwd' command).
 
 Build a 'gene' expression count matrix and TMM-normalized expression matrix like so:
