@@ -825,6 +825,7 @@ Again, let's make sure that we're back in our primary working directory called '
     % pwd
 
 .
+
     /home/genomics/workshop_data/transcriptomics/KrumlovTrinityWorkshopJan2016
 
 If you're not in the above directory, then relocate yourself to it.
