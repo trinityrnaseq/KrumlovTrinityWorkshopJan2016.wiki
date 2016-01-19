@@ -787,7 +787,20 @@ This creates a directory containing the individual transcript clusters, includin
 
 You can do all the same analyses as you did above at the gene level.  For now, let's just rerun the DE detection step, since we'll need the results later on for use with TrinotateWeb.  Also, it doesn't help us to study the 'gene' level data with this tiny data set (yet another disclaimer) given that all our transcripts = genes, since we didn't find any alternative splicing variants.  With typical data sets, you will have alterantively spliced isoforms identified, and performing DE analysis at the gene level should provide more power for detection than at the isoform level. For more info about this, I encourage you to read [this paper](http://www.genomebiology.com/2014/15/7/410). 
 
-Run the DE analysis at the gene level like so:
+Before running the gene-level DE analysis, be sure to back out of the current edgeR_trans/ directory like so:
+
+    % cd ../
+
+Be sure you're in your base working directory:
+
+    % pwd
+
+.
+   
+    /home/genomics/workshop_data/transcriptomics/KrumlovTrinityWorkshopJan2016
+
+
+Now, run the DE analysis at the gene level like so:
 
 
     %  $TRINITY_HOME/Analysis/DifferentialExpression/run_DE_analysis.pl \
